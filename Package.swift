@@ -1,0 +1,78 @@
+// swift-tools-version: 6.4
+
+import PackageDescription
+
+let package = Package(
+    name: "http",
+    platforms: [
+        .macOS(.v27),
+        .iOS(.v27),
+        .tvOS(.v27),
+        .watchOS(.v27),
+        .visionOS(.v27),
+    ],
+    products: [
+        .library(
+            name: "HTTP",
+            targets: ["HTTP"]
+        ),
+        .library(
+            name: "HTTP Test",
+            targets: ["HTTP Test"]
+        ),
+    ],
+    traits: [
+        .trait(name: "Test", description: "HTTP Test: the snapshot strategy of an HTTP exchange, over the package test")
+    ],
+    dependencies: [
+        .package(url: "https://github.com/rule-codes/byte", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-6265", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-9112", branch: "main", traits: ["Coder"]),
+        .package(url: "https://github.com/rule-codes/test", branch: "main"),
+    ],
+    targets: [
+        .target(
+            name: "HTTP",
+            dependencies: [
+                .product(name: "Byte", package: "byte"),
+                .product(name: "IETF RFC 6265", package: "ietf-rfc-6265"),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
+                .product(name: "IETF RFC 9112", package: "ietf-rfc-9112"),
+            ]
+        ),
+        .target(
+            name: "HTTP Test",
+            dependencies: [
+                .target(name: "HTTP"),
+                .product(name: "Test", package: "test"),
+            ]
+        ),
+        .testTarget(
+            name: "HTTP Tests",
+            dependencies: [
+                .target(name: "HTTP"),
+                .target(name: "HTTP Test"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "IETF RFC 6265", package: "ietf-rfc-6265"),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
+                .product(name: "Test", package: "test"),
+            ]
+        ),
+    ],
+    swiftLanguageModes: [.v6]
+)
+
+for target in package.targets where ![.system, .binary, .plugin, .macro].contains(target.type) {
+    target.swiftSettings =
+        (target.swiftSettings ?? []) + [
+            .strictMemorySafety(),
+            .enableUpcomingFeature("ExistentialAny"),
+            .enableUpcomingFeature("InternalImportsByDefault"),
+            .enableUpcomingFeature("MemberImportVisibility"),
+            .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+            .enableUpcomingFeature("InferIsolatedConformances"),
+            .enableExperimentalFeature("Lifetimes"),
+            .treatAllWarnings(as: .error),
+        ]
+}
