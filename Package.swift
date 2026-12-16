@@ -22,14 +22,14 @@ let package = Package(
         ),
     ],
     traits: [
-        .trait(name: "Test", description: "HTTP Test: the snapshot strategy of an HTTP exchange, over the package test")
+        .trait(name: "Test", description: "HTTP Test: the snapshot strategy of an HTTP exchange, over the package snapshot")
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-6265", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-9112", branch: "main", traits: ["Coder"]),
-        .package(url: "https://github.com/rule-codes/test", branch: "main"),
+        .package(url: "https://github.com/rule-codes/snapshot", branch: "main"),
     ],
     targets: [
         .target(
@@ -45,7 +45,7 @@ let package = Package(
             name: "HTTP Test",
             dependencies: [
                 .target(name: "HTTP"),
-                .product(name: "Test", package: "test"),
+                .product(name: "Snapshot", package: "snapshot"),
             ]
         ),
         .testTarget(
@@ -56,7 +56,7 @@ let package = Package(
                 .product(name: "Byte", package: "byte"),
                 .product(name: "IETF RFC 6265", package: "ietf-rfc-6265"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
-                .product(name: "Test", package: "test"),
+                .product(name: "Snapshot", package: "snapshot"),
             ]
         ),
     ],

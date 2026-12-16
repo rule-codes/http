@@ -6,7 +6,7 @@ import Testing
 
 #if Test
     import HTTP_Test
-    import Test
+    import Snapshot
 #endif
 
 @Suite
@@ -155,7 +155,7 @@ struct `Exchange Tests` {
             )
             let redaction = HTTP.Exchange.Redaction(fields: [.date], cookies: ["session"])
 
-            let captured = await Test.Snapshot.Strategy.exchange(redacting: redaction).capture(exchange)
+            let captured = await Snapshot.Strategy.exchange(redacting: redaction).capture(exchange)
 
             #expect(
                 captured == """
