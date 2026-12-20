@@ -58,7 +58,7 @@ struct `Exchange Tests` {
         HTTP.Exchange(exchange, redacting: redaction).description
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `the text form is the request and then the response, in RFC 9112's form`() async {
         let exchange = await HTTP.Exchange(
             Self.request(
@@ -105,7 +105,7 @@ struct `Exchange Tests` {
         #expect(first.hasSuffix("Content-Type: text/plain\nSet-Cookie: b=2\nSet-Cookie: a=1"))
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a redaction replaces the values that change between runs and keeps the rest`() async {
         let exchange = await HTTP.Exchange(
             Self.request(.get, "/", headers: [Self.field(.cookie, "session=f81d4fae; theme=dark")]),
@@ -139,7 +139,7 @@ struct `Exchange Tests` {
         #expect(text.hasSuffix("(8 octets)"))
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a status without a reason phrase is written with the phrase RFC 9110 gives it`() async {
         let exchange = await HTTP.Exchange(Self.request(.get, "/missing"), answering: Self.site)
 
@@ -147,7 +147,7 @@ struct `Exchange Tests` {
     }
 
     #if Test
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `the snapshot strategy captures the redacted text form`() async {
             let exchange = await HTTP.Exchange(
                 Self.request(.get, "/", headers: [Self.field(.host, "example.com"), Self.field(.cookie, "session=f81d4fae")]),
