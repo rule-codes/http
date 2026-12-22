@@ -48,26 +48,26 @@ extension HTTP.Exchange {
 
 extension HTTP.Exchange: CustomStringConvertible {
     public var description: String {
-        var text: [Byte] = []
-        text.reserveCapacity(capacity)
+        var text = HTTP.Exchange.Text(capacity: capacity)
         do throws(IETF.RFC.`9112`.Request.Target.Error) {
             Self.write(try IETF.RFC.`9112`.Message.Request(Self.framed(request)), into: &text)
         } catch {
-            text.append(contentsOf: "\(request.method) \(request.target): \(error)".utf8.lazy.map(Byte.init(bitPattern:)))
+            text.string += "\(request.method) \(request.target): \(error)"
         }
-        text.append(Self.feed)
-        text.append(Self.feed)
+        text.string += "\n\n"
         var response = IETF.RFC.`9112`.Message.Response(self.response)
         response.reason = response.reason ?? IETF.RFC.`9110`.Status.Reason(response.status)
         response.headers = Self.ordered(response.headers)
         Self.write(response, answering: request.method, into: &text)
-        return String(decoding: text, as: UTF8.self)
+        return text.string
     }
 
     private var capacity: Int {
         var capacity = 256 + (request.content?.count ?? 0) + (response.content?.count ?? 0)
         for field in request.headers { capacity += field.name.description.utf8.count + field.value.utf8.count + 4 }
         for field in response.headers { capacity += field.name.description.utf8.count + field.value.utf8.count + 4 }
+        for field in request.trailers { capacity += field.name.description.utf8.count + field.value.utf8.count + 4 }
+        for field in response.trailers { capacity += field.name.description.utf8.count + field.value.utf8.count + 4 }
         return capacity
     }
 }
@@ -93,71 +93,31 @@ extension HTTP.Exchange {
         return request
     }
 
-    private static let feed = Byte(bitPattern: 0x0A)
-
-    static func write(_ request: IETF.RFC.`9112`.Message.Request<[Byte]>, into text: inout [Byte]) {
-        let start = text.count
+    static func write(_ request: IETF.RFC.`9112`.Message.Request<[Byte]>, into text: inout HTTP.Exchange.Text) {
+        text.open()
         do throws(IETF.RFC.`9112`.Request.Head.Error) {
             try request.serialize(into: &text)
         } catch {
-            text.removeSubrange(start...)
-            text.append(contentsOf: "\(request.method) \(request.target): \(error)".utf8.lazy.map(Byte.init(bitPattern:)))
+            text.discard()
+            text.string += "\(request.method) \(request.target): \(error)"
             return
         }
-        fold(from: start, in: &text)
+        text.close()
     }
 
     static func write(
         _ response: IETF.RFC.`9112`.Message.Response<[Byte]>,
         answering method: IETF.RFC.`9110`.Method,
-        into text: inout [Byte]
+        into text: inout HTTP.Exchange.Text
     ) {
-        let start = text.count
+        text.open()
         do throws(IETF.RFC.`9112`.Response.Head.Error) {
             try response.serialize(answering: method, into: &text)
         } catch {
-            text.removeSubrange(start...)
-            text.append(contentsOf: "\(response.status.code): \(error)".utf8.lazy.map(Byte.init(bitPattern:)))
+            text.discard()
+            text.string += "\(response.status.code): \(error)"
             return
         }
-        fold(from: start, in: &text)
-    }
-
-    static func fold(from start: Int, in text: inout [Byte]) {
-        let end = Self.end(of: text, from: start)
-        let octets = text.count - end
-        if octets > 0, !isText(text[end...]) {
-            text.replaceSubrange(end..., with: "(\(octets) octets)".utf8.lazy.map(Byte.init(bitPattern:)))
-        }
-        var target = start
-        for index in start..<end {
-            if text[index].bitPattern == 0x0D, index + 1 < end, text[index + 1] == feed { continue }
-            text[target] = text[index]
-            target += 1
-        }
-        text.removeSubrange((octets > 0 ? target : target - 2)..<end)
-    }
-
-    static func isText(_ bytes: ArraySlice<Byte>) -> Bool {
-        var units = bytes.lazy.map(\.bitPattern).makeIterator()
-        var decoder = UTF8()
-        while true {
-            switch decoder.decode(&units) {
-            case .scalarValue: continue
-            case .emptyInput: return true
-            case .error: return false
-            }
-        }
-    }
-
-    static func end(of text: [Byte], from start: Int) -> Int {
-        var index = start
-        while index + 4 <= text.count {
-            if text[index].bitPattern == 0x0D, text[index + 1] == feed, text[index + 2].bitPattern == 0x0D, text[index + 3] == feed {
-                return index + 4
-            }
-            index += 1
-        }
-        return text.count
+        text.close()
     }
 }

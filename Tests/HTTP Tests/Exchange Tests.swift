@@ -160,6 +160,54 @@ struct `Exchange Tests` {
         #expect(Self.text(exchange).hasSuffix("HTTP/1.1 404 Not Found"))
     }
 
+    @Test
+    func `a chunked body is written with its chunks and trailers`() {
+        let exchange = HTTP.Exchange(
+            request: Self.request(.get, "/"),
+            response: IETF.RFC.`9110`.Message.Response(
+                status: .ok,
+                headers: [Self.field(.transferEncoding, "chunked")],
+                content: [Byte](utf8: "Grüße, 🌍"),
+                trailers: [Self.field(.etag, "\"é\"")]
+            )
+        )
+
+        #expect(
+            Self.text(exchange)
+                == "GET / HTTP/1.1\n\nHTTP/1.1 200 OK\nTransfer-Encoding: chunked\n\n"
+                + "d\r\nGrüße, 🌍\r\n0\r\nETag: \"é\"\r\n\r\n"
+        )
+    }
+
+    @Test
+    func `a chunk that splits a scalar makes the body a number of octets`() {
+        let exchange = HTTP.Exchange(
+            request: Self.request(.get, "/"),
+            response: IETF.RFC.`9110`.Message.Response(
+                status: .ok,
+                headers: [Self.field(.transferEncoding, "chunked")],
+                content: [Byte](utf8: String(repeating: "a", count: 8191) + "é")
+            )
+        )
+
+        #expect(Self.text(exchange).hasSuffix("Transfer-Encoding: chunked\n\n(8211 octets)"))
+    }
+
+    @Test
+    func `a message whose head cannot be written gives way to a line that says why`() {
+        let exchange = HTTP.Exchange(
+            request: Self.request(.get, "/", headers: [Self.field(.contentLength, "ß")]),
+            response: IETF.RFC.`9110`.Message.Response(status: .ok, headers: [Self.field(.contentLength, "x")])
+        )
+
+        let lines = Self.text(exchange).split(separator: "\n", omittingEmptySubsequences: false)
+
+        #expect(lines.count == 3)
+        #expect(lines.first?.hasPrefix("GET ") == true)
+        #expect(lines.first?.hasSuffix(#": contentLength("ß")"#) == true)
+        #expect(lines.last == #"200: contentLength("x")"#)
+    }
+
     #if Test
         @Test(.timeLimit(.minutes(1)))
         func `the snapshot strategy captures the redacted text form`() async {
