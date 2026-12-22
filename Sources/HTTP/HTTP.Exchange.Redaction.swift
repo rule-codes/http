@@ -54,3 +54,5 @@ extension HTTP.Exchange.Redaction {
         }
     }
 }
+
+extension HTTP.Exchange.Redaction: Swift.Hashable {}

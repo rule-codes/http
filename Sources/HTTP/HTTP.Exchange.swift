@@ -121,3 +121,5 @@ extension HTTP.Exchange {
         text.close()
     }
 }
+
+extension HTTP.Exchange: Swift.Hashable {}
