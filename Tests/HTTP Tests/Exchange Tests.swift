@@ -139,6 +139,20 @@ struct `Exchange Tests` {
         #expect(text.hasSuffix("(8 octets)"))
     }
 
+    @Test
+    func `the response follows a request whose body is not UTF-8`() {
+        let content: [Byte] = ([0xFF, 0x0D, 0x0A, 0x0D, 0x0A] as [UInt8]).map { Byte(bitPattern: $0) }
+        let exchange = HTTP.Exchange(
+            request: Self.request(.post, "/", content: content),
+            response: IETF.RFC.`9110`.Message.Response(status: .ok, content: [Byte](utf8: "a\r\n\r\nb"))
+        )
+
+        #expect(
+            Self.text(exchange)
+                == "POST / HTTP/1.1\nContent-Length: 5\n\n(5 octets)\n\nHTTP/1.1 200 OK\n\na\r\n\r\nb"
+        )
+    }
+
     @Test(.timeLimit(.minutes(1)))
     func `a status without a reason phrase is written with the phrase RFC 9110 gives it`() async {
         let exchange = await HTTP.Exchange(Self.request(.get, "/missing"), answering: Self.site)
