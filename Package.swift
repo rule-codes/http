@@ -45,7 +45,7 @@ let package = Package(
             name: "HTTP Test",
             dependencies: [
                 .target(name: "HTTP"),
-                .product(name: "Snapshot", package: "snapshot"),
+                .product(name: "Snapshot", package: "snapshot", condition: .when(traits: ["Test"])),
             ]
         ),
         .testTarget(
