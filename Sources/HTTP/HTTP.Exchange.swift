@@ -64,10 +64,10 @@ extension HTTP.Exchange: CustomStringConvertible {
 
     private var capacity: Int {
         var capacity = 256 + (request.content?.count ?? 0) + (response.content?.count ?? 0)
-        for field in request.headers { capacity += field.name.description.utf8.count + field.value.utf8.count + 4 }
-        for field in response.headers { capacity += field.name.description.utf8.count + field.value.utf8.count + 4 }
-        for field in request.trailers { capacity += field.name.description.utf8.count + field.value.utf8.count + 4 }
-        for field in response.trailers { capacity += field.name.description.utf8.count + field.value.utf8.count + 4 }
+        for field in request.headers { capacity += field.name.description.utf8.count + field.value.text.utf8.count + 4 }
+        for field in response.headers { capacity += field.name.description.utf8.count + field.value.text.utf8.count + 4 }
+        for field in request.trailers { capacity += field.name.description.utf8.count + field.value.text.utf8.count + 4 }
+        for field in response.trailers { capacity += field.name.description.utf8.count + field.value.text.utf8.count + 4 }
         return capacity
     }
 }
