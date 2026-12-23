@@ -4,7 +4,7 @@ import Testing
 @testable import HTTP
 
 @Suite
-struct `Exchange Text Tests` {
+struct `HTTP.Exchange.Text Tests` {
     @Test
     func `the buffer an exchange is written into holds its bytes and replaces a range of them`() {
         var text = HTTP.Exchange.Text()
