@@ -10,7 +10,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-codes/http", branch: "main")`
 - `.product(name: "HTTP", package: "http")`
-- `.product(name: "HTTP Test", package: "http")`
+- `.product(name: "HTTP Test", package: "http")`, which needs `traits: ["Test"]` on the `.package` line
 
 ## Products
 
