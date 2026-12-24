@@ -49,15 +49,14 @@ extension HTTP.Exchange {
 extension HTTP.Exchange: CustomStringConvertible {
     public var description: String {
         var text = HTTP.Exchange.Text(capacity: capacity)
+        let request = Self.framed(self.request)
         do throws(IETF.RFC.`9112`.Request.Target.Error) {
-            Self.write(try IETF.RFC.`9112`.Message.Request(Self.framed(request)), into: &text)
+            let target = try IETF.RFC.`9112`.Request.Target(request.target)
+            Self.write(request, to: target, into: &text)
         } catch {
             text.string += "\(request.method) \(request.target): \(error)"
         }
         text.string += "\n\n"
-        var response = IETF.RFC.`9112`.Message.Response(self.response)
-        response.reason = response.reason ?? IETF.RFC.`9110`.Status.Reason(response.status)
-        response.headers = Self.ordered(response.headers)
         Self.write(response, answering: request.method, into: &text)
         return text.string
     }
@@ -93,32 +92,81 @@ extension HTTP.Exchange {
         return request
     }
 
-    static func write(_ request: IETF.RFC.`9112`.Message.Request<[Byte]>, into text: inout HTTP.Exchange.Text) {
+    static func write(
+        _ request: IETF.RFC.`9110`.Message.Request<[Byte]>,
+        to target: IETF.RFC.`9112`.Request.Target,
+        into text: inout HTTP.Exchange.Text
+    ) {
         text.open()
         do throws(IETF.RFC.`9112`.Request.Head.Error) {
-            try request.serialize(into: &text)
+            let head = try IETF.RFC.`9112`.Request.Head(
+                line: IETF.RFC.`9112`.Request.Line(method: request.method, target: target),
+                framing: request.headers
+            )
+            try IETF.RFC.`9112`.Request.Head.Coder<ArraySlice<Byte>, HTTP.Exchange.Text>().serialize(head, into: &text)
+            do throws(IETF.RFC.`9112`.Transfer.Coding.Chunked.Error) {
+                try write(request.content ?? [], trailers: request.trailers, framed: head.length, into: &text)
+            } catch {
+                throw .transferEncoding("chunked")
+            }
         } catch {
             text.discard()
-            text.string += "\(request.method) \(request.target): \(error)"
+            text.string += "\(request.method) \(target): \(error)"
             return
         }
         text.close()
     }
 
     static func write(
-        _ response: IETF.RFC.`9112`.Message.Response<[Byte]>,
+        _ response: IETF.RFC.`9110`.Message.Response<[Byte]>,
         answering method: IETF.RFC.`9110`.Method,
         into text: inout HTTP.Exchange.Text
     ) {
         text.open()
         do throws(IETF.RFC.`9112`.Response.Head.Error) {
-            try response.serialize(answering: method, into: &text)
+            let head = try IETF.RFC.`9112`.Response.Head(
+                line: IETF.RFC.`9112`.Response.Line(
+                    status: response.status,
+                    reason: response.reason ?? IETF.RFC.`9110`.Status.Reason(response.status)
+                ),
+                framing: ordered(response.headers),
+                answering: method
+            )
+            try IETF.RFC.`9112`.Response.Head.Coder<ArraySlice<Byte>, HTTP.Exchange.Text>(answering: method)
+                .serialize(head, into: &text)
+            do throws(IETF.RFC.`9112`.Transfer.Coding.Chunked.Error) {
+                try write(response.content ?? [], trailers: response.trailers, framed: head.length, into: &text)
+            } catch {
+                throw .transferEncoding("chunked")
+            }
         } catch {
             text.discard()
             text.string += "\(response.status.code): \(error)"
             return
         }
         text.close()
+    }
+
+    private static func write(
+        _ content: [Byte],
+        trailers: IETF.RFC.`9110`.Message.Trailers,
+        framed length: IETF.RFC.`9112`.Message.Body.Length,
+        into text: inout HTTP.Exchange.Text
+    ) throws(IETF.RFC.`9112`.Transfer.Coding.Chunked.Error) {
+        switch length {
+        case .chunked:
+            try IETF.RFC.`9112`.Transfer.Coding.Chunked.Coder<ArraySlice<Byte>, HTTP.Exchange.Text>()
+                .serialize(
+                    IETF.RFC.`9112`.Transfer.Coding.Chunked.Result(data: content, extensions: [], trailers: Array(trailers)),
+                    into: &text
+                )
+
+        case .none:
+            return
+
+        case .length, .untilClose, .tunnel:
+            text.append(contentsOf: content)
+        }
     }
 }
 
