@@ -49,3 +49,5 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `HTTP.Target` (typealias)
 - `HTTP.Token` (typealias)
 - `HTTP.Version` (typealias)
+- `IETF.RFC.9110.Message.Frame` (enum)
+- `IETF.RFC.9110.Message.Frame.Error` (enum)
