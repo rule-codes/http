@@ -10,15 +10,18 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-codes/http", branch: "main")`
 - `.product(name: "HTTP", package: "http")`
+- `.product(name: "HTTP Exchange", package: "http")`, which needs `traits: ["Exchange"]` on the `.package` line
 - `.product(name: "HTTP Test", package: "http")`, which needs `traits: ["Test"]` on the `.package` line
 
 ## Products
 
 - `HTTP` (library)
+- `HTTP Exchange` (library)
 - `HTTP Test` (library)
 
 ## Traits
 
+- `Exchange`
 - `Test`
 
 ## Platforms
@@ -35,8 +38,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `HTTP` (enum)
 - `HTTP.Authentication` (typealias)
-- `HTTP.Exchange` (struct)
-- `HTTP.Exchange.Redaction` (struct)
 - `HTTP.Field` (typealias)
 - `HTTP.MediaType` (typealias)
 - `HTTP.Message` (typealias)
@@ -51,3 +52,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `HTTP.Version` (typealias)
 - `IETF.RFC.9110.Message.Frame` (enum)
 - `IETF.RFC.9110.Message.Frame.Error` (enum)
+
+### HTTP_Exchange
+
+- `HTTP.Exchange` (struct)
+- `HTTP.Exchange.Redaction` (struct)

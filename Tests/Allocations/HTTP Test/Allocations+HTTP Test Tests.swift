@@ -1,6 +1,7 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
     import HTTP
+    import HTTP_Exchange
     import HTTP_Test
     import Snapshot
     import Testing

@@ -1,5 +1,6 @@
 #if Test
     public import HTTP
+    public import HTTP_Exchange
     public import Snapshot
 
     extension Snapshot.Strategy where Input == HTTP.Exchange, Output == Swift.String {

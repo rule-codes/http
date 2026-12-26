@@ -17,12 +17,17 @@ let package = Package(
             targets: ["HTTP"]
         ),
         .library(
+            name: "HTTP Exchange",
+            targets: ["HTTP Exchange"]
+        ),
+        .library(
             name: "HTTP Test",
             targets: ["HTTP Test"]
         ),
     ],
     traits: [
-        .trait(name: "Test", description: "HTTP Test: the snapshot strategy of an HTTP exchange, over the package snapshot")
+        .trait(name: "Exchange", description: "HTTP Exchange: a request and the response to it, written as redactable text, over RFC 6265 and RFC 9112"),
+        .trait(name: "Test", description: "HTTP Test: the snapshot strategy of an HTTP exchange, over the package snapshot"),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
@@ -36,15 +41,24 @@ let package = Package(
             name: "HTTP",
             dependencies: [
                 .product(name: "Byte", package: "byte"),
-                .product(name: "IETF RFC 6265", package: "ietf-rfc-6265"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
-                .product(name: "IETF RFC 9112", package: "ietf-rfc-9112"),
+            ]
+        ),
+        .target(
+            name: "HTTP Exchange",
+            dependencies: [
+                .target(name: "HTTP"),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["Exchange", "Test"])),
+                .product(name: "IETF RFC 6265", package: "ietf-rfc-6265", condition: .when(traits: ["Exchange", "Test"])),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110", condition: .when(traits: ["Exchange", "Test"])),
+                .product(name: "IETF RFC 9112", package: "ietf-rfc-9112", condition: .when(traits: ["Exchange", "Test"])),
             ]
         ),
         .target(
             name: "HTTP Test",
             dependencies: [
                 .target(name: "HTTP"),
+                .target(name: "HTTP Exchange", condition: .when(traits: ["Test"])),
                 .product(name: "Snapshot", package: "snapshot", condition: .when(traits: ["Test"])),
             ]
         ),
@@ -52,9 +66,10 @@ let package = Package(
             name: "HTTP Tests",
             dependencies: [
                 .target(name: "HTTP"),
+                .target(name: "HTTP Exchange"),
                 .target(name: "HTTP Test"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "IETF RFC 6265", package: "ietf-rfc-6265"),
+                .product(name: "IETF RFC 6265", package: "ietf-rfc-6265", condition: .when(traits: ["Exchange", "Test"])),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
                 .product(name: "Snapshot", package: "snapshot"),
             ]
