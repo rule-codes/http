@@ -305,14 +305,14 @@
 
         #if Test
             @Test(.timeLimit(.minutes(1)))
-            func `the snapshot strategy captures the redacted text form`() async {
+            func `the snapshot strategy captures the redacted text form`() async throws {
                 let exchange = await HTTP.Exchange(
                     Self.request(.get, "/", headers: [Self.field(.host, "example.com"), Self.field(.cookie, "session=f81d4fae")]),
                     answering: Self.site
                 )
                 let redaction = HTTP.Exchange.Redaction(fields: [.date], cookies: ["session"])
 
-                let captured = await Snapshot.Strategy.exchange(redacting: redaction).capture(exchange)
+                let captured = try await Snapshot.Strategy.exchange(redacting: redaction).capture(exchange)
 
                 #expect(
                     captured == """
