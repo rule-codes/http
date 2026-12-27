@@ -50,6 +50,17 @@ extension IETF.RFC.`9110`.Message.Frame.Response {
             #expect(throws: HTTP.Message.Frame.Error.malformed) { try HTTP.Message.Frame.response(Array("ok\n\n".utf8)) }
         }
 
+        @Test(arguments: ["", "\n", "\n200\n\n", "200\ntext/plain\n\n", "200\na b: c\n\n", "200\na: b\n"])
+        func `a response frame that breaks its form is malformed`(frame: String) {
+            #expect(throws: HTTP.Message.Frame.Error.malformed) { try HTTP.Message.Frame.response(Array(frame.utf8)) }
+        }
+
+        @Test func `a colon in a field value and a blank line in the body are part of them`() throws {
+            let response = try HTTP.Message.Frame.response(Array("200\nLocation: http://a/\n\n\n\nb:c\n".utf8))
+            #expect(response.headers.map(\.value.text) == ["http://a/"])
+            #expect(response.content.map { String(decoding: $0.map { $0.bitPattern }, as: UTF8.self) } == "\n\nb:c\n")
+        }
+
         @Test func `a response written as a frame reads back as the same status, fields and body`() throws {
             let response = IETF.RFC.`9110`.Message.Response<[Byte]>(
                 status: 404,

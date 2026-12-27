@@ -20,10 +20,6 @@
     }
 
     extension HTTP.Exchange.Text {
-        init(capacity: Int) {
-            string.reserveCapacity(capacity)
-        }
-
         mutating func open() {
             start = string.utf8.count
             body = nil
@@ -83,13 +79,13 @@
                 string.append(Character(Unicode.Scalar(unit)))
                 return
             }
-            pending |= UInt32(unit) << (8 * length)
+            pending |= UInt32(unit) << (8 &* length)
             length += 1
         }
 
         private mutating func flush() {
             guard length > 0 else { return }
-            var units = (0..<length).lazy.map { [pending] in UInt8(truncatingIfNeeded: pending >> (8 * $0)) }.makeIterator()
+            var units = (0..<length).lazy.map { [pending] in UInt8(truncatingIfNeeded: pending >> (8 &* $0)) }.makeIterator()
             var decoder = UTF8()
             while true {
                 switch decoder.decode(&units) {

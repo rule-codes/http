@@ -50,7 +50,13 @@
 
     extension HTTP.Exchange: CustomStringConvertible {
         public var description: String {
-            var text = HTTP.Exchange.Text(capacity: capacity)
+            var text = HTTP.Exchange.Text()
+            var capacity = 256 &+ (self.request.content?.count ?? 0) &+ (response.content?.count ?? 0)
+            for field in self.request.headers { capacity &+= field.name.description.utf8.count &+ field.value.text.utf8.count &+ 4 }
+            for field in response.headers { capacity &+= field.name.description.utf8.count &+ field.value.text.utf8.count &+ 4 }
+            for field in self.request.trailers { capacity &+= field.name.description.utf8.count &+ field.value.text.utf8.count &+ 4 }
+            for field in response.trailers { capacity &+= field.name.description.utf8.count &+ field.value.text.utf8.count &+ 4 }
+            text.string.reserveCapacity(capacity)
             let request = Self.framed(self.request)
             do throws(IETF.RFC.`9112`.Request.Target.Error) {
                 let target = try IETF.RFC.`9112`.Request.Target(request.target)
@@ -59,17 +65,9 @@
                 text.string += "\(request.method) \(request.target): \(error)"
             }
             text.string += "\n\n"
+            text.open()
             Self.write(response, answering: request.method, into: &text)
             return text.string
-        }
-
-        private var capacity: Int {
-            var capacity = 256 + (request.content?.count ?? 0) + (response.content?.count ?? 0)
-            for field in request.headers { capacity += field.name.description.utf8.count + field.value.text.utf8.count + 4 }
-            for field in response.headers { capacity += field.name.description.utf8.count + field.value.text.utf8.count + 4 }
-            for field in request.trailers { capacity += field.name.description.utf8.count + field.value.text.utf8.count + 4 }
-            for field in response.trailers { capacity += field.name.description.utf8.count + field.value.text.utf8.count + 4 }
-            return capacity
         }
     }
 
@@ -99,7 +97,6 @@
             to target: IETF.RFC.`9112`.Request.Target,
             into text: inout HTTP.Exchange.Text
         ) {
-            text.open()
             do throws(IETF.RFC.`9112`.Request.Head.Error) {
                 let head = try IETF.RFC.`9112`.Request.Head(
                     line: IETF.RFC.`9112`.Request.Line(method: request.method, target: target),
@@ -124,7 +121,6 @@
             answering method: IETF.RFC.`9110`.Method,
             into text: inout HTTP.Exchange.Text
         ) {
-            text.open()
             do throws(IETF.RFC.`9112`.Response.Head.Error) {
                 let head = try IETF.RFC.`9112`.Response.Head(
                     line: IETF.RFC.`9112`.Response.Line(

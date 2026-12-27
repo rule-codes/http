@@ -33,42 +33,35 @@ extension IETF.RFC.`9110`.Message.Frame {
     }
 
     public static func response(_ bytes: [UInt8]) throws(Error) -> IETF.RFC.`9110`.Message.Response<[Byte]> {
-        var lines: [ArraySlice<UInt8>] = []
-        var start = 0
-        var index = 0
-        var bodyStart: Int?
-        while index < bytes.count {
-            if bytes[index] == 0x0A {
-                let line = bytes[start..<index]
-                if line.isEmpty, !lines.isEmpty {
-                    bodyStart = index + 1
-                    break
-                }
-                lines.append(line)
-                start = index + 1
-            }
-            index += 1
-        }
-        guard let bodyStart, let statusLine = lines.first, let code = Int(String(decoding: statusLine, as: UTF8.self)) else {
+        var rest = bytes[...]
+        guard let status = cut(&rest, at: 0x0A), let code = Int(String(decoding: status, as: UTF8.self)) else {
             throw .malformed
         }
         var fields: [IETF.RFC.`9110`.Field] = []
-        for line in lines.dropFirst() {
-            guard let colon = line.firstIndex(of: 0x3A) else { throw .malformed }
-            let name = String(decoding: line[..<colon], as: UTF8.self)
-            let value = line[(colon + 1)...].map { Byte(bitPattern: $0) }
+        while true {
+            guard var line = cut(&rest, at: 0x0A) else { throw .malformed }
+            if line.isEmpty { break }
+            guard let name = cut(&line, at: 0x3A) else { throw .malformed }
+            let value = line.map { Byte(bitPattern: $0) }
             do {
-                fields.append(IETF.RFC.`9110`.Field(name: try .init(name), value: try .init(value)))
+                fields.append(IETF.RFC.`9110`.Field(name: try .init(String(decoding: name, as: UTF8.self)), value: try .init(value)))
             } catch {
                 throw .malformed
             }
         }
-        let body = bytes[bodyStart...].map { Byte(bitPattern: $0) }
+        let body = rest.map { Byte(bitPattern: $0) }
         return IETF.RFC.`9110`.Message.Response(
             status: IETF.RFC.`9110`.Status(code),
             headers: IETF.RFC.`9110`.Message.Headers(fields),
             content: body.isEmpty ? nil : body
         )
+    }
+
+    private static func cut(_ rest: inout ArraySlice<UInt8>, at separator: UInt8) -> ArraySlice<UInt8>? {
+        guard let end = rest.firstIndex(of: separator) else { return nil }
+        let head = rest[..<end]
+        rest = rest[end...].dropFirst()
+        return head
     }
 
     private static func append(_ text: String, to frame: inout [UInt8]) {

@@ -210,6 +210,99 @@
             #expect(lines.last == #"200: contentLength("x")"#)
         }
 
+        @Test
+        func `a message that breaks off while it is written leaves only its error`() {
+            let exchange = HTTP.Exchange(
+                request: Self.request(.get, "/", headers: [Self.field(.host, "a"), Self.field(.userAgent, "b\nc")]),
+                response: IETF.RFC.`9110`.Message.Response(
+                    status: .ok,
+                    headers: [Self.field(.etag, "a"), Self.field(.location, "b\nc")]
+                )
+            )
+
+            let lines = Self.text(exchange).split(separator: "\n", omittingEmptySubsequences: false)
+
+            #expect(lines.count == 3)
+            #expect(lines.first?.hasPrefix("GET ") == true)
+            #expect(lines.first?.contains("value") == true)
+            #expect(lines.last?.hasPrefix("200: ") == true)
+            #expect(lines.last?.contains("value") == true)
+        }
+
+        @Test
+        func `a chunked message whose trailer cannot be written leaves only its error`() {
+            let trailers: IETF.RFC.`9110`.Message.Trailers = [Self.field(.etag, "b\nc")]
+            let exchange = HTTP.Exchange(
+                request: IETF.RFC.`9110`.Message.Request(
+                    method: .post,
+                    target: IETF.RFC.`9110`.Target(unchecked: "/"),
+                    headers: [Self.field(.transferEncoding, "chunked")],
+                    content: [Byte](utf8: "a"),
+                    trailers: trailers
+                ),
+                response: IETF.RFC.`9110`.Message.Response(
+                    status: .ok,
+                    headers: [Self.field(.transferEncoding, "chunked")],
+                    content: [Byte](utf8: "a"),
+                    trailers: trailers
+                )
+            )
+
+            let lines = Self.text(exchange).split(separator: "\n", omittingEmptySubsequences: false)
+
+            #expect(lines.count == 3)
+            #expect(lines.first?.hasPrefix("POST ") == true)
+            #expect(lines.first?.hasSuffix(#": transferEncoding("chunked")"#) == true)
+            #expect(lines.last == #"200: transferEncoding("chunked")"#)
+        }
+
+        @Test
+        func `a target without a path is written as its error`() {
+            let exchange = HTTP.Exchange(
+                request: Self.request(.get, "?q"),
+                response: IETF.RFC.`9110`.Message.Response(status: .noContent)
+            )
+
+            let lines = Self.text(exchange).split(separator: "\n", omittingEmptySubsequences: false)
+
+            #expect(lines.first?.hasPrefix("GET ") == true)
+            #expect(lines.first?.hasSuffix(": path") == true)
+            #expect(lines.last == "HTTP/1.1 204 No Content")
+        }
+
+        @Test
+        func `octets of a field that are not UTF-8 are written as the replacement character`() throws {
+            let value = try IETF.RFC.`9110`.Field.Value([0x61, 0xFF, 0x62].map { Byte(bitPattern: $0) })
+            let exchange = HTTP.Exchange(
+                request: Self.request(.get, "/"),
+                response: IETF.RFC.`9110`.Message.Response(
+                    status: .ok,
+                    headers: [IETF.RFC.`9110`.Field(name: .etag, value: value)],
+                    content: [Byte](utf8: "c")
+                )
+            )
+
+            #expect(Self.text(exchange).hasSuffix("ETag: a\u{FFFD}b\n\nc"))
+        }
+
+        @Test
+        func `a body that ends inside a scalar is written as its number of octets`() {
+            let exchange = HTTP.Exchange(
+                request: Self.request(.get, "/"),
+                response: IETF.RFC.`9110`.Message.Response(status: .ok, content: [0x61, 0xC3].map { Byte(bitPattern: $0) })
+            )
+
+            #expect(Self.text(exchange).hasSuffix("\n\n(2 octets)"))
+        }
+
+        @Test
+        func `a Set-Cookie value that is no cookie is kept as it came`() {
+            let redaction = HTTP.Exchange.Redaction(cookies: ["session"])
+            let headers: IETF.RFC.`9110`.Message.Headers = [Self.field(.setCookie, "session")]
+
+            #expect(redaction.redacted(headers) == headers)
+        }
+
         #if Test
             @Test(.timeLimit(.minutes(1)))
             func `the snapshot strategy captures the redacted text form`() async {
