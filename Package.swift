@@ -71,7 +71,7 @@ let package = Package(
                 .product(name: "Byte", package: "byte"),
                 .product(name: "IETF RFC 6265", package: "ietf-rfc-6265", condition: .when(traits: ["Exchange", "Test"])),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
-                .product(name: "Snapshot", package: "snapshot"),
+                .product(name: "Snapshot", package: "snapshot", condition: .when(traits: ["Test"])),
             ]
         ),
     ],
