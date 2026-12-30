@@ -16,7 +16,7 @@ extension IETF.RFC.`9110`.Message.Frame {
         append("\n", to: &frame)
         append(request.headers, to: &frame)
         append("\n", to: &frame)
-        frame.append(contentsOf: content.lazy.map(\.bitPattern))
+        frame.append(contentsOf: content.lazy.map { $0.bitPattern })
         return frame
     }
 
@@ -28,7 +28,7 @@ extension IETF.RFC.`9110`.Message.Frame {
         append("\n", to: &frame)
         append(response.headers, to: &frame)
         append("\n", to: &frame)
-        frame.append(contentsOf: content.lazy.map(\.bitPattern))
+        frame.append(contentsOf: content.lazy.map { $0.bitPattern })
         return frame
     }
 
@@ -75,7 +75,7 @@ extension IETF.RFC.`9110`.Message.Frame {
             if field.value.isText {
                 append(field.value.text, to: &frame)
             } else {
-                frame.append(contentsOf: field.value.bytes.lazy.map(\.bitPattern))
+                frame.append(contentsOf: field.value.bytes.lazy.map { $0.bitPattern })
             }
             append("\n", to: &frame)
         }

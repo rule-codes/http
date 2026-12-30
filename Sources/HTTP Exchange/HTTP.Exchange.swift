@@ -76,7 +76,7 @@
             IETF.RFC.`9110`.Message.Headers(
                 headers.enumerated()
                     .sorted { ($0.element.name.description.lowercased(), $0.offset) < ($1.element.name.description.lowercased(), $1.offset) }
-                    .map(\.element)
+                    .map { $0.element }
             )
         }
 
