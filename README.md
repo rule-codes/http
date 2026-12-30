@@ -10,6 +10,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-codes/http", branch: "main")`
 - `.product(name: "HTTP", package: "http")`
+- `.product(name: "HTTP Place", package: "http")`, which needs `traits: ["Place"]` on the `.package` line
 - `.product(name: "HTTP Exchange", package: "http")`, which needs `traits: ["Exchange"]` on the `.package` line
 - `.product(name: "HTTP Test", package: "http")`, which needs `traits: ["Test"]` on the `.package` line
 
@@ -27,11 +28,13 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 
 - `HTTP` (library)
 - `HTTP Exchange` (library)
+- `HTTP Place` (library)
 - `HTTP Test` (library)
 
 ## Traits
 
 - `Exchange`
+- `Place`
 - `Test`
 
 ## Platforms
@@ -67,3 +70,7 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 
 - `HTTP.Exchange` (struct)
 - `HTTP.Exchange.Redaction` (struct)
+
+### HTTP_Place
+
+- `HTTP.Place` (enum)
