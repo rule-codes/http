@@ -10,8 +10,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-codes/http", branch: "main")`
 - `.product(name: "HTTP", package: "http")`
-- `.product(name: "HTTP Place", package: "http")`, which needs `traits: ["Place"]` on the `.package` line
 - `.product(name: "HTTP Exchange", package: "http")`, which needs `traits: ["Exchange"]` on the `.package` line
+- `.product(name: "HTTP Place", package: "http")`, which needs `traits: ["Place"]` on the `.package` line
 - `.product(name: "HTTP Test", package: "http")`, which needs `traits: ["Test"]` on the `.package` line
 
 Module `HTTP` here has the same name as the one of Zewo/zewo, and no alias is known to build both into one app.
