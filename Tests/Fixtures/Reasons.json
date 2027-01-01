@@ -1,45 +1,45 @@
 [
   {
     "place": "Sources/HTTP Exchange/HTTP.Exchange.Text.swift truncate unseen",
-    "digest": "f9eb6e8849ca0e71-ad13a0a84da750ec",
+    "digest": "f9eb6e8849ca0e71-869baef28878ef9b",
     "claim": "safe",
     "reason": "The offset lies between 0 and string.utf8.count. truncate(to:) is private and has three callers. discard() hands over start and close() hands over body: both were read from string.utf8.count, in open() and in take(_:), at a moment when string held whole scalars only, and until the truncation string only grew. close() also hands over string.utf8.count - 2 where no octet followed the head: take(_:) sets body only after the octets CR LF CR LF, for which decode(_:) has appended two line feeds, so string ends with those two.",
-    "writer": 9950
+    "writer": 11722
   },
   {
     "place": "Sources/HTTP Exchange/HTTP.Exchange.Text.swift truncate unseen",
-    "digest": "78b0eb29f9ab6105-ad13a0a84da750ec",
+    "digest": "78b0eb29f9ab6105-869baef28878ef9b",
     "claim": "safe",
     "reason": "The index is a scalar boundary at or before the end of string. truncate(to:) is private and has three callers. discard() hands over start and close() hands over body: both were read from string.utf8.count, in open() and in take(_:), at a moment when string held whole scalars only, and until the truncation string only grew. close() also hands over string.utf8.count - 2 where no octet followed the head: take(_:) sets body only after the octets CR LF CR LF, for which decode(_:) has appended two line feeds, so string ends with those two.",
-    "writer": 9950
+    "writer": 11722
   },
   {
     "place": "Sources/HTTP Exchange/HTTP.Exchange.Text.swift subscript index",
-    "digest": "33c67c0d5e3fe24b-ad13a0a84da750ec",
+    "digest": "33c67c0d5e3fe24b-869baef28878ef9b",
     "claim": "precondition",
     "reason": "Collection fixes this signature: subscript(position:) can neither fail nor return nothing, and there is no octet at an index outside the text. The test 'an index at the end of the text holds no byte' holds the boundary.",
-    "writer": 9950
+    "writer": 11722
   },
   {
     "place": "Sources/HTTP Exchange/HTTP.Exchange.Text.swift index unseen",
-    "digest": "ec3aa5694f525dc3-ad13a0a84da750ec",
+    "digest": "ec3aa5694f525dc3-869baef28878ef9b",
     "claim": "precondition",
     "reason": "Collection fixes this signature: index(after:) can neither fail nor return nothing, and Collection asks its caller for an index before endIndex.",
-    "writer": 9950
+    "writer": 11722
   },
   {
     "place": "Sources/HTTP Exchange/HTTP.Exchange.Text.swift replaceSubrange index",
-    "digest": "ade3b531da248231-8fd4077f364c81f5",
+    "digest": "ade3b531da248231-c7d83fc571bfb8a2",
     "claim": "precondition",
     "reason": "RangeReplaceableCollection fixes this signature: replaceSubrange(_:with:) can neither fail nor return nothing, and asks its caller for a range inside the text. The test 'a range past the end of the text cannot be replaced' holds the boundary.",
-    "writer": 9950
+    "writer": 11722
   },
   {
     "place": "Sources/HTTP Exchange/HTTP.Exchange.Text.swift replaceSubrange unseen",
-    "digest": "0c0c8153f0de6730-8fd4077f364c81f5",
+    "digest": "0c0c8153f0de6730-c7d83fc571bfb8a2",
     "claim": "precondition",
     "reason": "RangeReplaceableCollection fixes this signature: replaceSubrange(_:with:) can neither fail nor return nothing, and asks its caller for a range inside the text. The line before reads the text from the upper bound and stops first for a range past the end.",
-    "writer": 9950
+    "writer": 11722
   },
   {
     "place": "Sources/HTTP Exchange/HTTP.Exchange.Redaction.swift HTTP.Exchange.Redaction.redacted unrun",
