@@ -2,7 +2,6 @@
     import Byte
     import HTTP
     import HTTP_Exchange
-    import IETF_RFC_6265
     import IETF_RFC_9110
     import Standard_Library_Extensions_Test_Support
     import Testing
@@ -122,6 +121,21 @@
             #expect(text.contains("Date: <redacted>"))
             #expect(text.contains("ETag: <redacted>"))
             #expect(!text.contains("f81d4fae"))
+        }
+
+        @Test
+        func `a redaction keeps the attributes of a cookie that a strict reading would refuse`() {
+            let exchange = HTTP.Exchange(
+                request: Self.request(.get, "/"),
+                response: IETF.RFC.`9110`.Message.Response(
+                    status: .ok,
+                    headers: [Self.field(.setCookie, "session=f81d4fae; Max-Age=soon; SameSite=Lax")]
+                )
+            )
+
+            let text = Self.text(exchange, redacting: HTTP.Exchange.Redaction(cookies: ["session"]))
+
+            #expect(text.contains("Set-Cookie: session=<redacted>; Max-Age=soon; SameSite=Lax"))
         }
 
         @Test

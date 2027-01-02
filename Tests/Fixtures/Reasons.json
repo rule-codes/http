@@ -45,7 +45,7 @@
     "place": "Sources/HTTP Exchange/HTTP.Exchange.Redaction.swift HTTP.Exchange.Redaction.redacted unrun",
     "digest": "0c970bf91da04a51",
     "claim": "unreachable",
-    "reason": "Pair.init throws for a name or a value outside RFC 6265's grammar. redacted(_:) hands over the name of the Pair it was given, which that same initializer has checked, and Self.placeholder, the constant \"<redacted>\", which holds only cookie octets. The initializer is the only way to make a Pair and it throws, so the compiler asks for the catch.",
+    "reason": "Pair.init throws for a name or a value outside RFC 10025's grammar. redacted(_:) hands over the name of the Pair it was given, which that same initializer has checked, and Self.placeholder, the constant \"<redacted>\", which holds only cookie octets. The initializer is the only way to make a Pair and it throws, so the compiler asks for the catch.",
     "writer": 9950
   }
 ]
