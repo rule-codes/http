@@ -126,7 +126,7 @@
 
         @Test
         func `a body that is not UTF-8 is written as its number of octets`() {
-            let gzip: [Byte] = ([0x1F, 0x8B, 0x08, 0x00, 0xFF, 0xFE, 0x00, 0x00] as [UInt8]).map { Byte(bitPattern: $0) }
+            let gzip: [Byte] = [Byte](bitPatterns: [0x1F, 0x8B, 0x08, 0x00, 0xFF, 0xFE, 0x00, 0x00])
             let exchange = HTTP.Exchange(
                 request: Self.request(.get, "/"),
                 response: IETF.RFC.`9110`.Message.Response(
@@ -144,7 +144,7 @@
 
         @Test
         func `the response follows a request whose body is not UTF-8`() {
-            let content: [Byte] = ([0xFF, 0x0D, 0x0A, 0x0D, 0x0A] as [UInt8]).map { Byte(bitPattern: $0) }
+            let content: [Byte] = [Byte](bitPatterns: [0xFF, 0x0D, 0x0A, 0x0D, 0x0A])
             let exchange = HTTP.Exchange(
                 request: Self.request(.post, "/", content: content),
                 response: IETF.RFC.`9110`.Message.Response(status: .ok, content: [Byte](utf8: "a\r\n\r\nb"))
@@ -273,7 +273,7 @@
 
         @Test
         func `octets of a field that are not UTF-8 are written as the replacement character`() throws {
-            let value = try IETF.RFC.`9110`.Field.Value([0x61, 0xFF, 0x62].map { Byte(bitPattern: $0) })
+            let value = try IETF.RFC.`9110`.Field.Value([Byte](bitPatterns: [0x61, 0xFF, 0x62]))
             let exchange = HTTP.Exchange(
                 request: Self.request(.get, "/"),
                 response: IETF.RFC.`9110`.Message.Response(
@@ -290,7 +290,7 @@
         func `a body that ends inside a scalar is written as its number of octets`() {
             let exchange = HTTP.Exchange(
                 request: Self.request(.get, "/"),
-                response: IETF.RFC.`9110`.Message.Response(status: .ok, content: [0x61, 0xC3].map { Byte(bitPattern: $0) })
+                response: IETF.RFC.`9110`.Message.Response(status: .ok, content: [Byte](bitPatterns: [0x61, 0xC3]))
             )
 
             #expect(Self.text(exchange).hasSuffix("\n\n(2 octets)"))

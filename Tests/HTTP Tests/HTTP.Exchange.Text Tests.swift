@@ -23,7 +23,7 @@
         @Test
         func `a return that ends no line is kept in its place`() {
             var text = HTTP.Exchange.Text()
-            text.append(contentsOf: [0x61, 0xC3, 0x0D, 0x62, 0x0D, 0x0A, 0x63, 0x0D].map { Byte(bitPattern: $0) })
+            text.append(contentsOf: [Byte](bitPatterns: [0x61, 0xC3, 0x0D, 0x62, 0x0D, 0x0A, 0x63, 0x0D]))
             text.close()
 
             #expect(text.string == "a\u{FFFD}\rb\nc\r")

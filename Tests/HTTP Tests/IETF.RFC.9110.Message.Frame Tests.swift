@@ -15,7 +15,7 @@ extension IETF.RFC.`9110`.Message.Frame.Request {
                 method: .post,
                 target: IETF.RFC.`9110`.Target(unchecked: "/law"),
                 headers: IETF.RFC.`9110`.Message.Headers([try IETF.RFC.`9110`.Field(name: "Content-Type", value: "text/plain")]),
-                content: Array("x=1".utf8).map { Byte(bitPattern: $0) }
+                content: [Byte](utf8: "x=1")
             )
             let frame = String(decoding: HTTP.Message.Frame.request(request), as: UTF8.self)
             #expect(frame.hasPrefix("POST\n/law\n"))
@@ -23,7 +23,7 @@ extension IETF.RFC.`9110`.Message.Frame.Request {
         }
 
         @Test func `a request frame carries the octets of a field value that is not UTF-8`() throws {
-            let value = try IETF.RFC.`9110`.Field.Value([0xE9, 0xFF].map { Byte(bitPattern: $0) })
+            let value = try IETF.RFC.`9110`.Field.Value([Byte](bitPatterns: [0xE9, 0xFF]))
             let request = IETF.RFC.`9110`.Message.Request<[Byte]>(
                 method: .get,
                 target: IETF.RFC.`9110`.Target(unchecked: "/a"),
@@ -42,7 +42,7 @@ extension IETF.RFC.`9110`.Message.Frame.Response {
             let response = try HTTP.Message.Frame.response(frame)
             #expect(response.status.code == 201)
             #expect(response.headers.count == 1)
-            #expect(response.content.map { String(decoding: $0.map { $0.bitPattern }, as: UTF8.self) } == "hello\nworld")
+            #expect(response.content.map { String(decoding: $0, as: UTF8.self) } == "hello\nworld")
         }
 
         @Test func `a response frame without a blank line or a status is malformed`() {
@@ -58,14 +58,14 @@ extension IETF.RFC.`9110`.Message.Frame.Response {
         @Test func `a colon in a field value and a blank line in the body are part of them`() throws {
             let response = try HTTP.Message.Frame.response(Array("200\nLocation: http://a/\n\n\n\nb:c\n".utf8))
             #expect(response.headers.map(\.value.text) == ["http://a/"])
-            #expect(response.content.map { String(decoding: $0.map { $0.bitPattern }, as: UTF8.self) } == "\n\nb:c\n")
+            #expect(response.content.map { String(decoding: $0, as: UTF8.self) } == "\n\nb:c\n")
         }
 
         @Test func `a response written as a frame reads back as the same status, fields and body`() throws {
             let response = IETF.RFC.`9110`.Message.Response<[Byte]>(
                 status: 404,
                 headers: IETF.RFC.`9110`.Message.Headers([try IETF.RFC.`9110`.Field(name: "X-WP-Total", value: "12")]),
-                content: Array("none\nhere".utf8).map { Byte(bitPattern: $0) }
+                content: [Byte](utf8: "none\nhere")
             )
             let read = try HTTP.Message.Frame.response(HTTP.Message.Frame.response(response))
             #expect(read.status.code == 404)
@@ -74,7 +74,7 @@ extension IETF.RFC.`9110`.Message.Frame.Response {
         }
 
         @Test func `a field value that is not UTF-8 keeps its octets through a response frame`() throws {
-            let value = try IETF.RFC.`9110`.Field.Value([0x61, 0xE9, 0xFF].map { Byte(bitPattern: $0) })
+            let value = try IETF.RFC.`9110`.Field.Value([Byte](bitPatterns: [0x61, 0xE9, 0xFF]))
             let response = IETF.RFC.`9110`.Message.Response<[Byte]>(
                 status: 200,
                 headers: IETF.RFC.`9110`.Message.Headers([IETF.RFC.`9110`.Field(name: try .init("X-Octets"), value: value)])
